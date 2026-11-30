@@ -4,6 +4,6 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Cratis.Specifications.XUnit.v3" Version="0.0.0-ci" />
+        <PackageReference Include="Cratis.Specifications.XUnit.v3" Version="5.3.0" />
     </ItemGroup>
 </Project>
