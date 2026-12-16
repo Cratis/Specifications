@@ -9,10 +9,16 @@
                           OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     </ItemGroup>
 
+    <!-- Build the IDE assembly with the core package, without adding a compiler or runtime reference. -->
+    <ItemGroup Condition="'$(IsPackable)' == 'true' And '$(CratisBundleAnalyzers)' == 'true'">
+        <ProjectReference Include="$(MSBuildThisFileDirectory)CodeFixes/CodeFixes.csproj"
+                          ReferenceOutputAssembly="false" PrivateAssets="all" />
+    </ItemGroup>
+
     <Target Name="PackCratisAnalyzer"
             BeforeTargets="_GetPackageFiles"
             Condition="'$(IsPackable)' == 'true'">
-        <MSBuild Projects="$(MSBuildThisFileDirectory)CodeAnalysis/CodeAnalysis.csproj"
+        <MSBuild Projects="$(MSBuildThisFileDirectory)CodeAnalysis/CodeAnalysis.csproj;$(MSBuildThisFileDirectory)CodeFixes/CodeFixes.csproj"
                  Targets="GetTargetPath"
                  RemoveProperties="TargetFramework;TargetFrameworks"
                  Condition="'$(CratisBundleAnalyzers)' == 'true'">
