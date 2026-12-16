@@ -130,6 +130,19 @@ jobs:
           rm -rf "${NUGET_PACKAGES:-$HOME/.nuget/packages}"/cratis.specifications*/0.0.0-ci
           dotnet pack Specifications.sln -c Release --no-build -o artifacts/packages -p:Version=0.0.0-ci
 
+      - name: Apply code fixes from the packed packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          consumer=Integration/Consumers/CodeFixes
+          project="$consumer/CodeFixes.csproj"
+          for flavor in XUnit XUnit.v3 NUnit NUnit5 TUnit Runner; do
+            package="Cratis.Specifications.$flavor"
+            dotnet restore "$project" -p:CodeFixPackage="$package"
+            dotnet run --project "$project" -c Release --no-restore -p:CodeFixPackage="$package" -- \
+              "$consumer/obj/project.assets.json" artifacts/packages "$package"
+          done
+
       - name: Test packed package consumers
         shell: bash
         run: |

@@ -11,6 +11,7 @@
 
     <ItemGroup>
         <ProjectReference Include="../CodeAnalysis/CodeAnalysis.csproj" />
+        <ProjectReference Include="../CodeFixes/CodeFixes.csproj" />
         <ProjectReference Include="../XUnit/XUnit.csproj" />
     </ItemGroup>
 

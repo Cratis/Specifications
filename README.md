@@ -392,6 +392,11 @@ block do not report. Moving from 4.x? See the [5.0 upgrade guide](./Documentatio
 framework packages receive them through their dependency on it. The native runner's source generator adds `CRSPEC0010`
 (an `async void` fact or lifecycle method, an error) and `CRSPEC0011` (a method called through reflection, a warning).
 
+The core package also includes IDE quick fixes for `CRSPEC0004` (add a test attribute) and `CRSPEC0006`
+(make the specification public). They are offered only when the repair is unambiguous; they do not change
+base or containing types. The automated packed-host check uses Roslyn/Workspaces **5.12.0**. Validation in
+named releases of Visual Studio, Rider and VS Code remains with the owner.
+
 Two rules protect the shared specification context. Facts share one context by default, so a fact that changes it
 makes the other facts depend on the order they run in. Both tell you to move the change into `Because` (or
 `Establish`), or to mark the class `[PerFactSpecificationLifecycle]` so each fact gets its own context.

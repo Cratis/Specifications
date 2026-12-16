@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <CodeFixPackage Condition="'$(CodeFixPackage)' == ''">Cratis.Specifications</CodeFixPackage>
+        <GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>
+        <CratisSpecificationsReadableNames>false</CratisSpecificationsReadableNames>
+        <CratisSpecificationsSessionHook>false</CratisSpecificationsSessionHook>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="$(CodeFixPackage)" Version="[0.0.0-ci]" ExcludeAssets="build;buildTransitive" />
+        <PackageReference Include="xunit.extensibility.core" Version="2.9.3" Condition="'$(CodeFixPackage)' == 'Cratis.Specifications'" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
+    </ItemGroup>
+</Project>
