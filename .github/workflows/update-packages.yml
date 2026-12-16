@@ -8,5 +8,8 @@ on:
 jobs:
   update:
     uses: Cratis/Workflows/.github/workflows/update-packages.yml@main
+    with:
+      # The Integration consumers must restore the freshly packed 0.0.0-ci packages.
+      nuget-package-exclusions: StyleCop.Analyzers,Cratis.Specifications.XUnit,Cratis.Specifications.XUnit.v3,Cratis.Specifications.NUnit,Cratis.Specifications.NUnit5,Cratis.Specifications.TUnit,Cratis.Specifications.Runner
     secrets:
       PAT_WORKFLOWS: ${{ secrets.PAT_WORKFLOWS }}
