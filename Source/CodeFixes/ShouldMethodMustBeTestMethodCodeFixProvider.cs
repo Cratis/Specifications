@@ -35,6 +35,7 @@ public sealed class ShouldMethodMustBeTestMethodCodeFixProvider : CodeFixProvide
     {
         if (declaration.Parent is not ClassDeclarationSyntax type ||
             model.GetDeclaredSymbol(declaration, cancellationToken) is not { } method || !IsEligibleMethod(declaration, method, model.Compilation) ||
+            SpecificationDeclaration.HasConditionalModifiers(declaration, declaration.Modifiers, declaration.ReturnType.GetFirstToken()) ||
             method.ContainingType.DeclaredAccessibility != Accessibility.Public || !SpecificationDeclaration.IsEligible(type, method.ContainingType, cancellationToken) ||
             TestFramework.Resolve(model, declaration.Identifier, cancellationToken) is not { } framework ||
             SpecificationDeclaration.HasErrors(model, declaration, cancellationToken))
@@ -44,7 +45,8 @@ public sealed class ShouldMethodMustBeTestMethodCodeFixProvider : CodeFixProvide
 
         if (framework.RequiresPublicMethod)
         {
-            if (SpecificationDeclaration.AccessibilityModifierCount(declaration.Modifiers) > 1)
+            if (SpecificationDeclaration.AccessibilityModifierCount(declaration.Modifiers) > 1 ||
+                (method.IsVirtual && method.DeclaredAccessibility != Accessibility.Public))
             {
                 return Task.FromResult<MethodDeclarationSyntax?>(null);
             }
