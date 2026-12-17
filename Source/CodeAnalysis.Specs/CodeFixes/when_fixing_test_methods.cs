@@ -97,6 +97,22 @@ public class when_fixing_test_methods
         Assert.Empty(actions);
     }
 
+    [Theory]
+    [InlineData(CodeFixScenario.Xunit2, false)]
+    [InlineData(CodeFixScenario.Xunit2, true)]
+    [InlineData(CodeFixScenario.NUnit, false)]
+    [InlineData(CodeFixScenario.NUnit, true)]
+    public async Task should_not_offer_a_repair_when_conditional_directives_sit_among_the_method_modifiers(string framework, bool debug)
+    {
+        var document = CodeFixScenario.Create("public class Example : Cratis.Specifications.Specification\n{\n#if DEBUG\n    private\n#endif\n    void should_work() { }\n}",
+            [framework], preprocessorSymbols: debug ? ["DEBUG"] : []);
+        var diagnostic = await CodeFixScenario.DiagnosticAt(document, CodeFixScenario.MethodId, "should_work");
+
+        var actions = await CodeFixScenario.Actions(_provider, document, diagnostic);
+
+        Assert.Empty(actions);
+    }
+
     [Fact]
     public async Task should_fix_only_independently_eligible_methods_in_fix_all()
     {

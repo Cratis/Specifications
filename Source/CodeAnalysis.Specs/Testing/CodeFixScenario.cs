@@ -27,9 +27,14 @@ internal static class CodeFixScenario
 
     static readonly ConcurrentDictionary<string, MetadataReference> _frameworks = new();
 
-    public static Document Create(string source, string[] frameworks, bool native = false, string fileName = "Test0.cs")
+    public static Document Create(string source, string[] frameworks, bool native = false, string fileName = "Test0.cs", string[]? preprocessorSymbols = null)
     {
         var project = TestProject.CreateProject(native ? source : source + "\n" + BaseType, native);
+        if (preprocessorSymbols is not null)
+        {
+            project = project.WithParseOptions(((CSharpParseOptions)project.ParseOptions).WithPreprocessorSymbols(preprocessorSymbols));
+        }
+
         return project.AddMetadataReferences(frameworks.Select(name => _frameworks.GetOrAdd(name, CreateFramework)))
             .Documents.Single().WithName(fileName).WithFilePath(fileName);
     }

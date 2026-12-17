@@ -36,6 +36,7 @@ public sealed class SpecificationMustBePublicCodeFixProvider : CodeFixProvider
             !SpecificationDeclaration.IsEligible(declaration, type, cancellationToken) ||
             !SpecificationDeclaration.HasPublicBaseChain(type, cancellationToken) ||
             SpecificationDeclaration.AccessibilityModifierCount(declaration.Modifiers) > 1 ||
+            SpecificationDeclaration.HasConditionalModifiers(declaration, declaration.Modifiers, declaration.Keyword) ||
             TestFramework.Resolve(model, declaration.Identifier, cancellationToken) is not { } framework ||
             !framework.HasTestMethod(type, cancellationToken))
         {

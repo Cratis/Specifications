@@ -44,6 +44,37 @@ public class when_making_specifications_public
     }
 
     [Theory]
+    [InlineData("#if DEBUG\ninternal\n#endif\nsealed class Example : Cratis.Specifications.Specification { [Xunit.Fact] public void should_work() { } }", true)]
+    [InlineData("#if DEBUG\ninternal\n#endif\nsealed class Example : Cratis.Specifications.Specification { [Xunit.Fact] public void should_work() { } }", false)]
+    [InlineData("[System.Serializable]\n#if DEBUG\ninternal\n#endif\nclass Example : Cratis.Specifications.Specification { [Xunit.Fact] public void should_work() { } }", true)]
+    [InlineData("[System.Serializable]\n#if DEBUG\ninternal\n#endif\nclass Example : Cratis.Specifications.Specification { [Xunit.Fact] public void should_work() { } }", false)]
+    public async Task should_not_offer_a_fix_when_conditional_directives_sit_among_the_modifiers(string source, bool debug)
+    {
+        var document = CodeFixScenario.Create(source, [CodeFixScenario.Xunit2], preprocessorSymbols: debug ? ["DEBUG"] : []);
+        var diagnostic = await CodeFixScenario.DiagnosticAt(document, CodeFixScenario.TypeId, "Example");
+
+        var actions = await CodeFixScenario.Actions(_provider, document, diagnostic);
+
+        Assert.Empty(actions);
+    }
+
+    [Fact]
+    public async Task should_make_a_specification_public_when_a_conditional_block_wraps_the_whole_declaration()
+    {
+        var document = CodeFixScenario.Create("#if DEBUG\ninternal sealed class Example : Cratis.Specifications.Specification\n{\n    [Xunit.Fact] public void should_work() { }\n}\n#endif",
+            [CodeFixScenario.Xunit2], preprocessorSymbols: ["DEBUG"]);
+        var diagnostic = await CodeFixScenario.DiagnosticAt(document, CodeFixScenario.TypeId, "Example");
+
+        var action = Assert.Single(await CodeFixScenario.Actions(_provider, document, diagnostic));
+        var repaired = await CodeFixScenario.Apply(action, document);
+
+        var specification = (await repaired.GetSyntaxRootAsync()).DescendantNodes().OfType<ClassDeclarationSyntax>().Single(node => node.Identifier.ValueText == "Example");
+        Assert.Equal(["public", "sealed"], specification.Modifiers.Select(modifier => modifier.ValueText));
+        Assert.StartsWith("#if DEBUG", (await repaired.GetTextAsync()).ToString());
+        await CodeFixScenario.AssertCompiles(repaired);
+    }
+
+    [Theory]
     [InlineData("class Given : Cratis.Specifications.Specification { } class Example : Given { [Xunit.Fact] void should_work() { } }")]
     [InlineData("class Outer<T> { public class Argument { } } public class Given<T> : Cratis.Specifications.Specification { } class Example : Given<Outer<int>.Argument> { [Xunit.Fact] void should_work() { } }")]
     [InlineData("class Argument { } public class Given<T> : Cratis.Specifications.Specification { } class Example : Given<Argument[]> { [Xunit.Fact] void should_work() { } }")]

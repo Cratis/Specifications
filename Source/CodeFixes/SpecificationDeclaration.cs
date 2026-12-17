@@ -82,6 +82,21 @@ static class SpecificationDeclaration
     public static int AccessibilityModifierCount(SyntaxTokenList modifiers) =>
         modifiers.Count(IsAccessibilityModifier);
 
+    // True when #if/#elif/#else/#endif or disabled text sits among the modifiers, so another configuration sees different modifiers.
+    public static bool HasConditionalModifiers(SyntaxNode declaration, SyntaxTokenList modifiers, SyntaxToken afterModifiers)
+    {
+        var first = declaration.GetFirstToken();
+        return modifiers.Append(afterModifiers).Any(token => token.LeadingTrivia.Any(trivia => IsConditional(trivia, token == first)));
+    }
+
+    static bool IsConditional(SyntaxTrivia trivia, bool opensOnly) =>
+        trivia.Kind() switch
+        {
+            SyntaxKind.DisabledTextTrivia or SyntaxKind.ElifDirectiveTrivia or SyntaxKind.ElseDirectiveTrivia or SyntaxKind.EndIfDirectiveTrivia => true,
+            SyntaxKind.IfDirectiveTrivia => !opensOnly,
+            _ => false
+        };
+
     public static bool HasErrors(SemanticModel model, SyntaxNode node, CancellationToken cancellationToken) =>
         model.GetDiagnostics(node.Span, cancellationToken).Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
