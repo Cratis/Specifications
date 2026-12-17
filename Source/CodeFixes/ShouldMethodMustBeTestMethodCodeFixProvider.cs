@@ -44,7 +44,8 @@ public sealed class ShouldMethodMustBeTestMethodCodeFixProvider : CodeFixProvide
 
         if (framework.RequiresPublicMethod)
         {
-            if (SpecificationDeclaration.AccessibilityModifierCount(declaration.Modifiers) > 1)
+            if (SpecificationDeclaration.AccessibilityModifierCount(declaration.Modifiers) > 1 ||
+                (method.IsVirtual && method.DeclaredAccessibility != Accessibility.Public))
             {
                 return Task.FromResult<MethodDeclarationSyntax?>(null);
             }

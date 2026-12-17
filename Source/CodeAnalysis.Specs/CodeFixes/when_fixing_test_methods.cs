@@ -77,6 +77,27 @@ public class when_fixing_test_methods
     }
 
     [Fact]
+    public async Task should_not_promote_a_protected_virtual_method_that_a_derived_specification_overrides()
+    {
+        var document = CodeFixScenario.Create("""
+            public class Base : Cratis.Specifications.Specification
+            {
+                protected virtual void should_work() { }
+            }
+
+            public class Derived : Base
+            {
+                protected override void should_work() { }
+            }
+            """, [CodeFixScenario.NUnit]);
+        var diagnostic = await CodeFixScenario.DiagnosticAt(document, CodeFixScenario.MethodId, "should_work");
+
+        var actions = await CodeFixScenario.Actions(_provider, document, diagnostic);
+
+        Assert.Empty(actions);
+    }
+
+    [Fact]
     public async Task should_fix_only_independently_eligible_methods_in_fix_all()
     {
         var document = CodeFixScenario.Create("""
