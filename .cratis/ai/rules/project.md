@@ -1,3 +1,5 @@
+First, read the shared rules at `.cratis/ai/rules/general.md` from the repository root.
+
 # Specifications — project context
 
 Cratis Specifications: specification by example (BDD) for .NET — Given/When/Then

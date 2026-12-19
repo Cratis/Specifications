@@ -11,7 +11,8 @@
   "profiles": [
     "cratis/documentation",
     "cratis/engineering/csharp",
-    "cratis/review"
+    "cratis/review",
+    "cratis/direct"
   ],
   "languages": [
     "csharp"
