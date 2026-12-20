@@ -8,5 +8,8 @@ on:
 jobs:
   update:
     uses: Cratis/Workflows/.github/workflows/update-packages.yml@main
+    with:
+      # Analyzers load into the compiler the SDK ships; Roslyn packages newer than it fail every build (CS9057).
+      nuget-package-exclusions: StyleCop.Analyzers,Microsoft.CodeAnalysis.CSharp,Microsoft.CodeAnalysis.CSharp.Workspaces
     secrets:
       PAT_WORKFLOWS: ${{ secrets.PAT_WORKFLOWS }}
