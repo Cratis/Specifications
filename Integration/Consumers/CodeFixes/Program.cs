@@ -23,6 +23,8 @@ const string analyzer = "Cratis.Specifications.CodeAnalysis.dll";
 const string analyzerFolder = "analyzers/dotnet/cs/";
 const string methodId = "CRSPEC0004";
 const string typeId = "CRSPEC0006";
+const string inheritedFactId = "CRSPEC0013";
+const string xunitFact = "Xunit.FactAttribute";
 
 var (assets, packages, flavor) = (args[0], args[1], args[2]);
 using var assetsJson = JsonDocument.Parse(File.ReadAllText(assets));
@@ -41,9 +43,9 @@ CheckDependencies($"{flavor}/{version}");
 var ideAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(idePath);
 using var composition = new ContainerConfiguration().WithAssemblies(MefHostServices.DefaultAssemblies.Append(ideAssembly)).CreateContainer();
 var providers = composition.GetExports<CodeFixProvider>().Where(provider => provider.GetType().Assembly == ideAssembly).ToArray();
-if (providers.Length != 2 || !providers.SelectMany(provider => provider.FixableDiagnosticIds).Order().SequenceEqual(new[] { methodId, typeId }))
+if (providers.Length != 3 || !providers.SelectMany(provider => provider.FixableDiagnosticIds).Order().SequenceEqual(new[] { methodId, typeId, inheritedFactId }))
 {
-    throw new InvalidOperationException("The restored IDE assembly did not expose exactly the two Cratis code fixes.");
+    throw new InvalidOperationException("The restored IDE assembly did not expose exactly the three Cratis code fixes.");
 }
 
 var analyzerPath = ResolveAsset(coreLibrary, analyzerFolder + analyzer);
@@ -56,7 +58,7 @@ var references = Directory.EnumerateFiles(Path.GetDirectoryName(typeof(object).A
     .Select(path => MetadataReference.CreateFromFile(path));
 var attribute = flavor switch
 {
-    core or "Cratis.Specifications.XUnit" or "Cratis.Specifications.XUnit.v3" => "Xunit.FactAttribute",
+    core or "Cratis.Specifications.XUnit" or "Cratis.Specifications.XUnit.v3" => xunitFact,
     "Cratis.Specifications.NUnit" or "Cratis.Specifications.NUnit5" => "NUnit.Framework.TestAttribute",
     "Cratis.Specifications.TUnit" => "TUnit.Core.TestAttribute",
     "Cratis.Specifications.Runner" => null,
@@ -77,6 +79,11 @@ var source = $$"""
     {
         {{(attribute is null ? "" : $"[global::{attribute}]")}} public void should_also_run() { }
     }
+
+    public abstract class a_shared_outcome : Cratis.Specifications.Specification
+    {
+        {{(attribute == xunitFact ? $"[global::{attribute}] void should_run_when_inherited() {{ }}" : "")}}
+    }
     """;
 if (flavor == core)
 {
@@ -86,7 +93,7 @@ if (flavor == core)
 var document = project.AddDocument("Example.cs", SourceText.From(source));
 if (attribute is not null)
 {
-    foreach (var id in new[] { methodId, typeId })
+    foreach (var id in attribute == xunitFact ? new[] { methodId, typeId, inheritedFactId } : [methodId, typeId])
     {
         var diagnostic = (await Analyze(document)).Single(diagnostic => diagnostic.Id == id);
         var provider = providers.Single(provider => provider.FixableDiagnosticIds.Contains(id));
@@ -102,7 +109,7 @@ else if (!analyzers.SelectMany(item => item.SupportedDiagnostics).Any(item => it
 }
 
 var remaining = await Analyze(document);
-if (remaining.Any(diagnostic => diagnostic.Id is methodId or typeId || diagnostic.Severity == DiagnosticSeverity.Error))
+if (remaining.Any(diagnostic => diagnostic.Id is methodId or typeId or inheritedFactId || diagnostic.Severity == DiagnosticSeverity.Error))
 {
     throw new InvalidOperationException(string.Join(Environment.NewLine, remaining));
 }
