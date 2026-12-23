@@ -17,6 +17,7 @@ internal static class CodeFixScenario
 {
     public const string MethodId = "CRSPEC0004";
     public const string TypeId = "CRSPEC0006";
+    public const string InheritedFactId = "CRSPEC0013";
     public const string BaseType = "namespace Cratis.Specifications { public class Specification { } }";
 
     public const string Xunit2 = "xunit.core";
@@ -41,7 +42,12 @@ internal static class CodeFixScenario
 
     public static async Task<ImmutableArray<Diagnostic>> Diagnostics(Document document, string id)
     {
-        DiagnosticAnalyzer analyzer = id == MethodId ? new ShouldMethodMustBeTestMethodAnalyzer() : new SpecificationMustBePublicAnalyzer();
+        DiagnosticAnalyzer analyzer = id switch
+        {
+            MethodId => new ShouldMethodMustBeTestMethodAnalyzer(),
+            InheritedFactId => new InheritedFactMustNotBePrivateAnalyzer(),
+            _ => new SpecificationMustBePublicAnalyzer()
+        };
         var compilation = await document.Project.GetCompilationAsync();
         return await compilation.WithAnalyzers([analyzer]).GetAnalyzerDiagnosticsAsync();
     }

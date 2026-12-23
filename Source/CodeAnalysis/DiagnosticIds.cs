@@ -60,4 +60,9 @@ public static class DiagnosticIds
     /// <c>CRSPEC0010</c> and <c>CRSPEC0011</c> belong to the native runner's source generator.
     /// </remarks>
     public const string FactShouldNotCallStateChangingMembersOnSharedContext = "CRSPEC0012";
+
+    /// <summary>
+    /// A private xUnit test method on a specification others derive from is never run for the derived specifications.
+    /// </summary>
+    public const string InheritedFactMustNotBePrivate = "CRSPEC0013";
 }

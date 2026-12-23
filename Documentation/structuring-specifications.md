@@ -122,6 +122,8 @@ public class with_a_name : given.an_author_registrar
   `an_author_registrar.Establish`. Never call `base.Establish()` (`CRSPEC0005`).
 - A `given` context holds `Establish` only. Put `Because` in the `when_` class (`CRSPEC0007`) and facts in the `when_`
   class; a fact on a `given` context never runs (`CRSPEC0003`).
+- With xUnit, make facts on a base specification `public`. A private fact never runs for the specifications that derive
+  from it (`CRSPEC0013`).
 - Mistake: a deep chain that nobody can read. Two or three layers is usually enough; past that, a context is doing
   too much.
 
@@ -210,7 +212,7 @@ public class when_registering_asynchronously : Specification, IAsyncDisposable
 - `Given` and `When` suit teams that think in given/when/then; `Establish` and `Because` suit teams coming from
   Machine.Specifications. Pick one for the project and keep to it. Mixing across base and derived contexts works;
   both names on one class throws `AmbiguousLifecycleMethod` (`CRSPEC0009`).
-- The analyzers `CRSPEC0001` to `CRSPEC0009` and `CRSPEC0012` keep specifications honest: `should_` naming, one specification per file,
+- The analyzers `CRSPEC0001` to `CRSPEC0009`, `CRSPEC0012` and `CRSPEC0013` keep specifications honest: `should_` naming, one specification per file,
   public specification classes, no facts or `Because` on a `given` context, no explicit base lifecycle calls, no
   mutation of shared context, and no ambiguous aliases. See the README on
   [analyzers](https://github.com/Cratis/Specifications/blob/main/README.md#analyzers), including how to lower

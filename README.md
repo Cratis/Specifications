@@ -388,14 +388,19 @@ block do not report. Moving from 4.x? See the [5.0 upgrade guide](./Documentatio
 
 ## Analyzers
 
-`Cratis.Specifications` ships Roslyn analyzers (`CRSPEC0001`–`CRSPEC0009` and `CRSPEC0012`) that catch common specification mistakes; the
+`Cratis.Specifications` ships Roslyn analyzers (`CRSPEC0001`–`CRSPEC0009`, `CRSPEC0012` and `CRSPEC0013`) that catch common specification mistakes; the
 framework packages receive them through their dependency on it. The native runner's source generator adds `CRSPEC0010`
 (an `async void` fact or lifecycle method, an error) and `CRSPEC0011` (a method called through reflection, a warning).
 
-The core package also includes IDE quick fixes for `CRSPEC0004` (add a test attribute) and `CRSPEC0006`
-(make the specification public). They are offered only when the repair is unambiguous; they do not change
+The core package also includes IDE quick fixes for `CRSPEC0004` (add a test attribute), `CRSPEC0006`
+(make the specification public) and `CRSPEC0013` (make the inherited test method public). They are offered only when the repair is unambiguous; they do not change
 base or containing types. The automated packed-host check uses Roslyn/Workspaces **5.12.0**. Validation in
 named releases of Visual Studio, Rider and VS Code remains with the owner.
+
+`CRSPEC0013` — *inherited test methods must not be private* — is a **warning**. xUnit does not find the private methods
+of a base class, so a private `[Fact]` or `[Theory]` never runs for the specifications that derive from it, and no
+runner reports it as missing. The rule reports such a method on an abstract specification, and on a concrete one that
+another specification in the same project derives from. Make the method `public`. It covers xUnit only.
 
 Two rules protect the shared specification context. Facts share one context by default, so a fact that changes it
 makes the other facts depend on the order they run in. Both tell you to move the change into `Because` (or
