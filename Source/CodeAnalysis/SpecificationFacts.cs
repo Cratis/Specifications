@@ -137,6 +137,28 @@ public static class SpecificationFacts
     }
 
     /// <summary>
+    /// Determines whether the method carries the xUnit fact or theory attribute, or one derived from it.
+    /// </summary>
+    /// <param name="method">The method to inspect.</param>
+    /// <returns>True if the method is an xUnit test method.</returns>
+    public static bool IsXunitTestMethod(IMethodSymbol method)
+    {
+        foreach (var attribute in method.GetAttributes())
+        {
+            for (var current = attribute.AttributeClass; current is not null; current = current.BaseType)
+            {
+                // The native runner has a FactAttribute of its own and runs inherited private facts.
+                if ((current.Name is "FactAttribute" or "TheoryAttribute") && current.ContainingNamespace is { Name: "Xunit", ContainingNamespace.IsGlobalNamespace: true })
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Determines whether the type and every type that contains it are publicly accessible.
     /// </summary>
     /// <param name="type">The type to inspect.</param>
